@@ -112,7 +112,8 @@ window._sd=sd;
 h+=`<div class="card" style="--a:#db2777"><h2>Out of SOP cases (${out.length})</h2><div class="bar" style="margin-bottom:8px"><input id="q2" placeholder="Search name / Sr no / subdivision…" oninput="lf()"><select id="fs" onchange="lf()"><option value="">All status</option>${ST.map(s=>`<option>${s}</option>`).join('')}</select><button onclick="xl()">⬇ Excel</button><span class="m" id="cnt"></span></div><div id="lst"></div></div>`;
 document.getElementById('app').innerHTML=h;window._out=out;sdf();lf()}
 function sdf(){const q=(document.getElementById('q1').value||'').toLowerCase();
-const r=window._sd.filter(x=>x.s.join(' ').toLowerCase().includes(q)).map(x=>`<tr><td class="l">${esc(x.s[2])}</td><td class="l">${esc(x.s[1])}</td><td class="l">${cl(x.s[0])}</td><td>${x.s[3]}</td>${x.v.map(z=>`<td class="${z?'':'z'}">${z}</td>`).join('')}<td><b>${x.t}</b></td></tr>`).join('');
+const lk=(v,k,j)=>v?`<a class="d" onclick="dls(${k},${j})">${v}</a>`:'<span class="m">0</span>';
+const r=window._sd.map((x,k)=>[x,k]).filter(([x])=>x.s.join(' ').toLowerCase().includes(q)).map(([x,k])=>`<tr><td class="l">${esc(x.s[2])}</td><td class="l">${esc(x.s[1])}</td><td class="l">${cl(x.s[0])}</td><td>${lk(x.s[3],k,-1)}</td>${x.v.map((z,j)=>`<td>${lk(z,k,j)}</td>`).join('')}<td><b>${lk(x.t,k,4)}</b></td></tr>`).join('');
 document.getElementById('sdt').innerHTML=tbl(['Subdivision','Division','Circle','Total Apps',...ST,'Out Total'],r,3,1)}
 function flt(){const q=(document.getElementById('q2').value||'').toLowerCase(),f=document.getElementById('fs').value;
 return window._out.filter(x=>(!f||x.r[11]==f)&&(!q||[x.r[2],x.r[3],x.r[4],x.r[5]].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.e.bey||0)-(a.e.bey||0)||b.e.g-a.e.g)}
@@ -121,12 +122,16 @@ const row=x=>[x.r[0],x.r[1],x.r[2],x.r[3],x.r[4],x.r[5],x.r[6],String(x.r[7]||''
 function lf(){const a=flt();document.getElementById('cnt').textContent=a.length+' records'+(a.length>2000?' (first 2000 shown, Excel has all)':'');
 document.getElementById('lst').innerHTML=tbl(HD,a.slice(0,2000).map(x=>`<tr>${row(x).map((c,i)=>`<td class="${i<9?'l':''}">${esc(c)}</td>`).join('')}</tr>`).join(''),9,1)}
 function xl(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([HD,...flt().map(row)]),'Out of SOP');XLSX.writeFile(wb,'Out_of_SOP_'+dt(D.base+day)+'.xlsx')}
-function dlc(ci,si){const H=D.base+day,c=ci<0?null:window._cir[ci],st=si<0?null:ALL[si];
-const a=D.rows.filter(r=>(c?r[0]==c:inC(r[0]))&&(!st||r[11]==st));if(!a.length)return;
+function exp(a,fn){if(!a.length)return;const H=D.base+day;
 const hd=['Circle','Division','Subdivision','Sr Number','Consumer No','Applicant','City','Category','Survey Cat','Status','Portal Appl Date','RC Date','Days (as on '+dt(H)+')','Out of SOP'];
 const rows=a.map(r=>{const act=ST.includes(r[11]),e=act?ev(r,H):null;return[r[0],r[1],r[2],r[3],r[16],r[4],r[5],r[6],String(r[7]||'').trim(),r[11],dt(r[17]),dt(r[12]),e?e.g:'',e?(e.out?'Yes':'No'):'']});
 const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([hd,...rows]),'Consumers');
-XLSX.writeFile(wb,'Consumers_'+(c||'PGVCL').replace(/[^\w]+/g,'_')+'_'+(st||'AllStatus').replace(/\W+/g,'_')+'.xlsx')}
+XLSX.writeFile(wb,'Consumers_'+fn.replace(/[^\w]+/g,'_')+'.xlsx')}
+function dlc(ci,si){const c=ci<0?null:window._cir[ci],st=si<0?null:ALL[si];
+exp(D.rows.filter(r=>(c?r[0]==c:inC(r[0]))&&(!st||r[11]==st)),(c||'PGVCL')+'_'+(st||'AllStatus'))}
+function dls(i,j){const x=window._sd[i],H=D.base+day,[c,d,u]=x.s;
+const a=D.rows.filter(r=>r[0]==c&&r[1]==d&&r[2]==u&&(j<0||(ST.includes(r[11])&&ev(r,H).out&&(j==4||r[11]==ST[j]))));
+exp(a,u+'_'+(j<0?'AllApplications':j==4?'OutOfSOP':ST[j]+'_OutOfSOP'))}
 function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='data.json';a.click()}
 const msg=t=>document.getElementById('msg').textContent=t||'';
 document.getElementById('days').innerHTML=[0,1,2,3,4,5,6,7].map(d=>`<button class="${d?'':'on'}" onclick="sd_(${d})">${d}</button>`).join('');
