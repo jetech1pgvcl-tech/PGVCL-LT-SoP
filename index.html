@@ -20,8 +20,8 @@ main{padding:12px 14px;max-width:1300px;margin:auto}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .k{background:var(--c);border:1px solid var(--b);border-left:6px solid var(--a);border-radius:12px;padding:12px}
 .k b{display:block;font-size:26px;color:var(--a)}.k span{color:var(--m);font-size:12px}
-.w{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}
-th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:right}
+.w{overflow-x:auto}.w.sc{overflow:auto;max-height:calc(100vh - 250px);min-height:260px}table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:center}
 th{background:color-mix(in srgb,var(--a,#2563eb) 16%,var(--c));position:sticky;top:0}th:first-child,td:first-child{text-align:left}
 td.l,th.l{text-align:left}tr.t td{font-weight:700;background:color-mix(in srgb,var(--a,#2563eb) 12%,var(--c))}a.d{color:var(--p);text-decoration:none;font-weight:600;cursor:pointer}a.d:hover{text-decoration:underline}
 .me{position:fixed;right:10px;bottom:10px;z-index:9;display:flex;align-items:center;gap:8px;background:linear-gradient(110deg,#6d0a3a,#d2156d);color:#fff;border-radius:30px;padding:5px 14px 5px 5px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.35)}.me i{width:30px;height:30px;border-radius:50%;background:#fff;color:#d2156d;display:grid;place-items:center;font:700 13px system-ui}
@@ -73,7 +73,7 @@ const dt=v=>v==null?'':new Date(Date.UTC(1899,11,30)+v*864e5).toLocaleDateString
 const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const inC=c=>circ=='ALL'||c==circ;
 const cl=c=>c;
-function tbl(head,body,cls){return`<div class="w"><table><thead><tr>${head.map((h,i)=>`<th${i?'':' class="l"'}>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`}
+function tbl(head,body,nl,sc){nl=nl||1;return`<div class="w${sc?' sc':''}"><table><thead><tr>${head.map((h,i)=>`<th${i<nl?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`}
 function tr(cells,t){return`<tr${t?' class="t"':''}>${cells.map((c,i)=>`<td class="${c===0?'z':''}">${c}</td>`).join('')}</tr>`}
 function render(){if(!D)return;const H=D.base+day;const AR=D.rows.filter(r=>ST.includes(r[11]));E=AR.map(r=>({r,e:ev(r,H)}));
 const circles=[...new Set(Object.keys(D.tot))].sort(),sel=document.getElementById('cs');
@@ -113,13 +113,13 @@ h+=`<div class="card" style="--a:#db2777"><h2>Out of SOP cases (${out.length})</
 document.getElementById('app').innerHTML=h;window._out=out;sdf();lf()}
 function sdf(){const q=(document.getElementById('q1').value||'').toLowerCase();
 const r=window._sd.filter(x=>x.s.join(' ').toLowerCase().includes(q)).map(x=>`<tr><td class="l">${esc(x.s[2])}</td><td class="l">${esc(x.s[1])}</td><td class="l">${cl(x.s[0])}</td><td>${x.s[3]}</td>${x.v.map(z=>`<td class="${z?'':'z'}">${z}</td>`).join('')}<td><b>${x.t}</b></td></tr>`).join('');
-document.getElementById('sdt').innerHTML=tbl(['Subdivision','Division','Circle','Total Apps',...ST,'Out Total'],r)}
+document.getElementById('sdt').innerHTML=tbl(['Subdivision','Division','Circle','Total Apps',...ST,'Out Total'],r,3,1)}
 function flt(){const q=(document.getElementById('q2').value||'').toLowerCase(),f=document.getElementById('fs').value;
 return window._out.filter(x=>(!f||x.r[11]==f)&&(!q||[x.r[2],x.r[3],x.r[4],x.r[5]].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.e.bey||0)-(a.e.bey||0)||b.e.g-a.e.g)}
 const HD=['Circle','Division','Subdivision','Sr Number','Applicant','City','Category','Survey Cat','Status','Days / SOP days','SOP limit','Days beyond SOP'];
 const row=x=>[x.r[0],x.r[1],x.r[2],x.r[3],x.r[4],x.r[5],x.r[6],String(x.r[7]||'').trim(),x.r[11],x.e.g,x.e.sop==null?7:x.e.sop,x.e.bey==null?(x.r[11]=='Survey Pending'||x.r[11]=='FQ Issue Pending'?x.e.g-7:''):x.e.bey];
-function lf(){const a=flt();document.getElementById('cnt').textContent=a.length+' records'+(a.length>300?' (first 300 shown)':'');
-document.getElementById('lst').innerHTML=tbl(HD,a.slice(0,300).map(x=>`<tr>${row(x).map((c,i)=>`<td class="${i<9?'l':''}">${esc(c)}</td>`).join('')}</tr>`).join(''))}
+function lf(){const a=flt();document.getElementById('cnt').textContent=a.length+' records'+(a.length>2000?' (first 2000 shown, Excel ma badha male)':'');
+document.getElementById('lst').innerHTML=tbl(HD,a.slice(0,2000).map(x=>`<tr>${row(x).map((c,i)=>`<td class="${i<9?'l':''}">${esc(c)}</td>`).join('')}</tr>`).join(''),9,1)}
 function xl(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([HD,...flt().map(row)]),'Out of SOP');XLSX.writeFile(wb,'Out_of_SOP_'+dt(D.base+day)+'.xlsx')}
 function dlc(ci,si){const H=D.base+day,c=ci<0?null:window._cir[ci],st=si<0?null:ALL[si];
 const a=D.rows.filter(r=>(c?r[0]==c:inC(r[0]))&&(!st||r[11]==st));if(!a.length)return;
