@@ -53,9 +53,10 @@ if(f!==''||r.length){r.push(f===''?null:f);o.push(r)}return o}
 const SC=['#7c3aed','#0891b2','#d97706','#dc2626'];
 let D=null,day=0,circ='ALL',E=[];
 //@@REDUCE
+const CATS=['GENERAL LIGHTING','MSI','RESIDENTIAL','WATER WORKS'];
 const sd=v=>{if(typeof v=='string'){const w=v.trim().match(/^(\d{1,2})[-\/ ]([A-Za-z]{3})[A-Za-z]*[-\/ ](\d{2,4})$/);if(w&&MO[w[2].toLowerCase()]){const y=+w[3]<100?2000+ +w[3]:+w[3];return Math.round(Date.UTC(y,MO[w[2].toLowerCase()]-1,+w[1])/864e5)+25569}const m=v.trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return Math.round(Date.UTC(y,m[2]-1,m[1])/864e5)+25569}return null}return v}
 function reduce(a){const h=a[0],base=(typeof h[33]=='number'&&h[33]>40000)?n(h[33])-n(h[45]):0,tot={},subs={},rows=[];
-for(let i=1;i<a.length;i++){const r=a[i];if(!r||!r[1])continue;
+for(let i=1;i<a.length;i++){const r=a[i];if(!r||!r[1]||!CATS.includes(String(r[7]||'').trim().toUpperCase()))continue;
 const st=CAN[String(r[28]||'').trim().toLowerCase()],c=r[1];
 (tot[c]=tot[c]||{})[st||'?']=(tot[c][st||'?']||0)+1;
 const k=[c,r[2],r[3]].join('|');subs[k]=(subs[k]||0)+1;
