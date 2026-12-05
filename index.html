@@ -38,7 +38,7 @@ td.z{color:var(--m)}td.hi{background:rgba(220,38,38,.12);font-weight:600}
 <button id="dj" onclick="dl()" style="display:none">⬇ data.json</button>
 <span class="m" id="msg"></span></div>
 <input type="file" id="fi" accept=".xlsx,.xlsm" hidden></header>
-<main id="app"><div class="card">Excel upload karo (PGVCL_output sheet vali file) athva data.json mukho.</div></main>
+<main id="app"><div class="card">Upload the daily Excel file (with the PGVCL_output sheet) to view the dashboard.</div></main>
 <script>
 const ST=['Survey Pending','FQ Issue Pending','WC Pending','Release Pending'];
 const ALL=['Registration Pending','Survey Pending','FQ Issue Pending','Under Payment','TR Pending','UC Release','Liable for UC Release','WC Pending','Release Pending'];
@@ -102,7 +102,7 @@ h+='</div>';
 window._cir=circles;const fl=circles.filter(inC),T9=ALL.map(()=>0);let tg=0;
 const as=fl.map(c=>{const t=D.tot[c],ci=circles.indexOf(c),sum=Object.values(t).reduce((a,b)=>a+b);tg+=sum;return`<tr><td class="l">${esc(c)}</td>${ALL.map((s,i)=>{const v=t[s]||0;T9[i]+=v;return`<td>${v?`<a class="d" title="Download consumers" onclick="dlc(${ci},${i})">${v}</a>`:'<span class="m">0</span>'}</td>`}).join('')}<td><b>${sum}</b></td><td><a class="d" onclick="dlc(${ci},-1)">⬇ Excel</a></td></tr>`}).join('')
 +`<tr class="t"><td class="l">Total</td>${T9.map((v,i)=>`<td><a class="d" onclick="dlc(-1,${i})">${v}</a></td>`).join('')}<td>${tg}</td><td><a class="d" onclick="dlc(-1,-1)">⬇ Excel</a></td></tr>`;
-h+=`<div class="card" style="--a:#16a34a"><h2>Status wise total pendency (all applications) <span class="m">– number par click karo to consumer list download</span></h2>${tbl(['Circle',...ALL,'Total','Consumer list'],as)}</div>`;
+h+=`<div class="card" style="--a:#16a34a"><h2>Status wise total pendency (all applications)</h2>${tbl(['Circle',...ALL,'Total','Consumer list'],as)}</div>`;
 // subdivision
 const sc={};out.forEach(x=>{const k=[x.r[0],x.r[1],x.r[2]].join('|');(sc[k]=sc[k]||[0,0,0,0])[ST.indexOf(x.r[11])]++});
 const sd=D.subs.filter(s=>inC(s[0])).map(s=>{const v=sc[s.slice(0,3).join('|')]||[0,0,0,0];return{s,v,t:v[0]+v[1]+v[2]+v[3]}}).sort((a,b)=>b.t-a.t||b.s[3]-a.s[3]);
@@ -118,7 +118,7 @@ function flt(){const q=(document.getElementById('q2').value||'').toLowerCase(),f
 return window._out.filter(x=>(!f||x.r[11]==f)&&(!q||[x.r[2],x.r[3],x.r[4],x.r[5]].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.e.bey||0)-(a.e.bey||0)||b.e.g-a.e.g)}
 const HD=['Circle','Division','Subdivision','Sr Number','Applicant','City','Category','Survey Cat','Status','Days / SOP days','SOP limit','Days beyond SOP'];
 const row=x=>[x.r[0],x.r[1],x.r[2],x.r[3],x.r[4],x.r[5],x.r[6],String(x.r[7]||'').trim(),x.r[11],x.e.g,x.e.sop==null?7:x.e.sop,x.e.bey==null?(x.r[11]=='Survey Pending'||x.r[11]=='FQ Issue Pending'?x.e.g-7:''):x.e.bey];
-function lf(){const a=flt();document.getElementById('cnt').textContent=a.length+' records'+(a.length>2000?' (first 2000 shown, Excel ma badha male)':'');
+function lf(){const a=flt();document.getElementById('cnt').textContent=a.length+' records'+(a.length>2000?' (first 2000 shown, Excel has all)':'');
 document.getElementById('lst').innerHTML=tbl(HD,a.slice(0,2000).map(x=>`<tr>${row(x).map((c,i)=>`<td class="${i<9?'l':''}">${esc(c)}</td>`).join('')}</tr>`).join(''),9,1)}
 function xl(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([HD,...flt().map(row)]),'Out of SOP');XLSX.writeFile(wb,'Out_of_SOP_'+dt(D.base+day)+'.xlsx')}
 function dlc(ci,si){const H=D.base+day,c=ci<0?null:window._cir[ci],st=si<0?null:ALL[si];
@@ -132,10 +132,10 @@ const msg=t=>document.getElementById('msg').textContent=t||'';
 document.getElementById('days').innerHTML=[0,1,2,3,4,5,6,7].map(d=>`<button class="${d?'':'on'}" onclick="sd_(${d})">${d}</button>`).join('');
 function sd_(d){day=d;[...document.querySelectorAll('#days button')].forEach((b,i)=>b.classList.toggle('on',i==d));render()}
 document.getElementById('cs').onchange=e=>{circ=e.target.value;render()};
-document.getElementById('fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;msg('Excel vanchay chhe…');
+document.getElementById('fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;msg('Reading Excel…');
 await new Promise(r=>setTimeout(r,30));
 try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',sheets:'PGVCL_output',dense:true,cellFormula:false,cellStyles:false,cellNF:false,cellText:false});
-const ws=wb.Sheets['PGVCL_output'];if(!ws)throw'PGVCL_output sheet nathi malti';
+const ws=wb.Sheets['PGVCL_output'];if(!ws)throw'PGVCL_output sheet not found';
 D=reduce(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null}));day=0;circ='ALL';sd_(0);document.getElementById('dj').style.display='';msg(f.name)}
 catch(x){msg('Error: '+x)}e.target.value=''};
 fetch('data.json?'+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(j=>{D=j;render();msg('data.json')}).catch(()=>{});
