@@ -111,10 +111,10 @@ let b=lines.map(([a,v])=>{v.forEach((z,i)=>tt[i]+=z);return tr([a,...v,v.reduce(
 h+=`<div class="card" style="--a:${SC[si]}"><h2>${s} – ${wc?'Days beyond SOP':'Age (days)'} × Survey Category</h2>${tbl(['Age',...CAT,'Total'],b)}</div>`});
 h+='</div>';
 // all status
-const tc={};D.rows.forEach(r=>{if(inR(r)){const o=tc[r[0]]=tc[r[0]]||{};o[r[11]]=(o[r[11]]||0)+1}});window._cir=circles;const fl=circles.filter(c=>tc[c]),T9=ALL.map(()=>0);let tg=0;
-const as=fl.map(c=>{const t=tc[c],ci=circles.indexOf(c),sum=Object.values(t).reduce((a,b)=>a+b);tg+=sum;return`<tr><td class="l">${esc(c)}</td>${ALL.map((s,i)=>{const v=t[s]||0;T9[i]+=v;return`<td>${v?`<a class="d" title="Download consumers" onclick="dlc(${ci},${i})">${v}</a>`:'<span class="m">0</span>'}</td>`}).join('')}<td><b>${sum}</b></td><td><a class="d" onclick="dlc(${ci},-1)">⬇ Excel</a></td></tr>`}).join('')
+const lv=sub!='ALL'?2:div!='ALL'?1:0,tc={};D.rows.forEach(r=>{if(inR(r)){const o=tc[r[lv]]=tc[r[lv]]||{};o[r[11]]=(o[r[11]]||0)+1}});const fl=lv?Object.keys(tc).sort():circles.filter(c=>tc[c]);window._cir=fl;window._lv=lv;const T9=ALL.map(()=>0);let tg=0;
+const as=fl.map(c=>{const t=tc[c],ci=fl.indexOf(c),sum=Object.values(t).reduce((a,b)=>a+b);tg+=sum;return`<tr><td class="l">${esc(c)}</td>${ALL.map((s,i)=>{const v=t[s]||0;T9[i]+=v;return`<td>${v?`<a class="d" title="Download consumers" onclick="dlc(${ci},${i})">${v}</a>`:'<span class="m">0</span>'}</td>`}).join('')}<td><b>${sum}</b></td><td><a class="d" onclick="dlc(${ci},-1)">⬇ Excel</a></td></tr>`}).join('')
 +`<tr class="t"><td class="l">Total</td>${T9.map((v,i)=>`<td><a class="d" onclick="dlc(-1,${i})">${v}</a></td>`).join('')}<td>${tg}</td><td><a class="d" onclick="dlc(-1,-1)">⬇ Excel</a></td></tr>`;
-h+=`<div class="card" style="--a:#16a34a"><h2>Status wise total pendency (all applications)</h2>${tbl(['Circle',...ALL,'Total','Consumer list'],as)}</div>`;
+h+=`<div class="card" style="--a:#16a34a"><h2>Status wise total pendency (all applications)</h2>${tbl([['Circle','Division','Sub Division'][lv],...ALL,'Total','Consumer list'],as)}</div>`;
 // subdivision
 const sc={};out.forEach(x=>{const k=[x.r[0],x.r[1],x.r[2]].join('|');(sc[k]=sc[k]||[0,0,0,0])[ST.indexOf(x.r[11])]++});
 const sd=D.subs.filter(s=>inR(s)).map(s=>{const v=sc[s.slice(0,3).join('|')]||[0,0,0,0];return{s,v,t:v[0]+v[1]+v[2]+v[3]}}).sort((a,b)=>b.t-a.t||b.s[3]-a.s[3]);
@@ -140,7 +140,7 @@ const rows=a.map(r=>{const act=ST.includes(r[11]),e=act?ev(r,H):null;return[r[0]
 const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([hd,...rows]),'Consumers');
 XLSX.writeFile(wb,'Consumers_'+fn.replace(/[^\w]+/g,'_')+'.xlsx')}
 function dlc(ci,si){const c=ci<0?null:window._cir[ci],st=si<0?null:ALL[si];
-exp(D.rows.filter(r=>(!c||r[0]==c)&&inR(r)&&(!st||r[11]==st)),(c||'PGVCL')+'_'+(st||'AllStatus'))}
+exp(D.rows.filter(r=>(!c||r[window._lv]==c)&&inR(r)&&(!st||r[11]==st)),(c||'PGVCL')+'_'+(st||'AllStatus'))}
 function dls(i,j){const x=window._sd[i],H=D.base+day,[c,d,u]=x.s;
 const a=D.rows.filter(r=>r[0]==c&&r[1]==d&&r[2]==u&&(j<0||(ST.includes(r[11])&&ev(r,H).out&&(j==4||r[11]==ST[j]))));
 exp(a,u+'_'+(j<0?'AllApplications':j==4?'OutOfSOP':ST[j]+'_OutOfSOP'))}
