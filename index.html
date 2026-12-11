@@ -47,6 +47,8 @@ const ALL=['Registration Pending','Survey Pending','FQ Issue Pending','Under Pay
 const AGE=['0 to 7','8 to 10','11 to 30','31 to 90','91 to 180','181 to 360','More than 360'];
 const CODE={'rajkot city circle':'RJC','rajkot o&m circle':'RJR','morbi circle':'MRB','porbandar circle':'PBR','jamnagar circle':'JMN','bhuj circle':'BHJ','anjar circle':'ANJ','junagadh circle':'JND','bhavnagar circle':'BVN','botad circle':'BTD','amreli circle':'AMR','surendranagar circle':'SNR'};
 const CAN={};ALL.forEach(s=>CAN[s.toLowerCase()]=s);
+Object.assign(CAN,{trp:'TR Pending',unp:'Under Payment',luc:'Liable for UC Release',rlp:'Release Pending',svp:'Survey Pending',rcp:'Registration Pending',wcp:'WC Pending',ucr:'UC Release',fqi:'FQ Issue Pending'});
+const CC={rl:'RESIDENTIAL',glp:'GENERAL LIGHTING',ww:'WATER WORKS'};
 const n=x=>typeof x==='number'?x:(x!=null&&x!==''&&!isNaN(+x)?+x:0);
 const MO={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 function csv(t){const o=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f===''?null:f);f=''}else if(c=='\n'){r.push(f===''?null:f.replace(/\r$/,''));o.push(r);r=[];f=''}else f+=c}
@@ -57,11 +59,11 @@ let D=null,day=0,circ='ALL',div='ALL',sub='ALL',E=[];
 const CATS=['GENERAL LIGHTING','MSI','RESIDENTIAL','WATER WORKS'];
 const sd=v=>{if(typeof v=='string'){const w=v.trim().match(/^(\d{1,2})[-\/ ]([A-Za-z]{3})[A-Za-z]*[-\/ ](\d{2,4})$/);if(w&&MO[w[2].toLowerCase()]){const y=+w[3]<100?2000+ +w[3]:+w[3];return Math.round(Date.UTC(y,MO[w[2].toLowerCase()]-1,+w[1])/864e5)+25569}const m=v.trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return Math.round(Date.UTC(y,m[2]-1,m[1])/864e5)+25569}return null}return v}
 function reduce(a){const h=a[0],base=(typeof h[33]=='number'&&h[33]>40000)?n(h[33])-n(h[45]):0,tot={},subs={},rows=[];
-for(let i=1;i<a.length;i++){const r=a[i];if(!r||!r[1]||!CATS.includes(String(r[7]||'').trim().toUpperCase()))continue;
+for(let i=1;i<a.length;i++){const r=a[i];if(!r||!r[1])continue;const c0=String(r[7]||'').trim(),cat=CC[c0.toLowerCase()]||c0.toUpperCase();if(!CATS.includes(cat))continue;
 const st=CAN[String(r[28]||'').trim().toLowerCase()],c=r[1];
 (tot[c]=tot[c]||{})[st||'?']=(tot[c][st||'?']||0)+1;
 const k=[c,r[2],r[3]].join('|');subs[k]=(subs[k]||0)+1;
-if(st)rows.push([c,r[2],r[3],r[4],r[5],r[6],r[7],r[10],n(r[11]),n(r[12]),r[23],st,sd(r[15]),sd(r[18]),sd(r[19]),sd(r[21]),r[9],sd(r[14]),r[26],r[27]])}
+if(st)rows.push([c,r[2],r[3],r[4],r[5],r[6],cat,r[10],n(r[11]),n(r[12]),r[23],st,sd(r[15]),sd(r[18]),sd(r[19]),sd(r[21]),r[9],sd(r[14]),r[26],r[27]])}
 return{base,tot,subs:Object.entries(subs).map(([k,v])=>k.split('|').concat(v)),rows}}
 //@@END
 const ag=v=>v<=7?0:v<=10?1:v<=30?2:v<=90?3:v<=180?4:v<=360?5:6;
