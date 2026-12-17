@@ -96,12 +96,16 @@ if(sel.options.length!=circles.length+1){sel.innerHTML='<option value="ALL">PGVC
 fillSel();document.getElementById('rd').value=new Date(Date.UTC(1899,11,30)+D.base*864e5).toISOString().slice(0,10);document.getElementById('asof').textContent='As on '+dt(H)+(day?`  (+${day} day advance)`:'')+(circ=='ALL'?'':' · '+circ)+(div=='ALL'?'':' · '+div)+(sub=='ALL'?'':' · '+sub);
 const out=E.filter(x=>x.e.out&&inR(x.r)),by={};ST.forEach(s=>by[s]=out.filter(x=>x.r[11]==s));
 let h=`<div class="kpis">${ST.map((s,i)=>`<div class="k" style="--a:${SC[i]}"><b>${by[s].length}</b><span>${s} – Out of SOP</span></div>`).join('')}<div class="k" style="--a:#111827"><b>${out.length}</b><span>Total Out of SOP</span></div></div>`;
-// circle summary
-const cs={};circles.forEach(c=>cs[c]=[0,0,0,0]);out.forEach(x=>{});E.forEach(x=>{if(x.e.out)cs[x.r[0]][ST.indexOf(x.r[11])]++});
-const mx=Math.max(1,...circles.map(c=>cs[c].reduce((a,b)=>a+b)));const T4=[0,0,0,0];
-let rowsC=[...circles].sort((x,y)=>cs[y].reduce((p,q)=>p+q)-cs[x].reduce((p,q)=>p+q)||String(x).localeCompare(y)).map(c=>{const v=cs[c],t=v[0]+v[1]+v[2]+v[3];v.forEach((z,i)=>T4[i]+=z);return`<tr><td class="l">${esc(c)}</td>${v.map(z=>`<td class="${z?'':'z'}">${z}</td>`).join('')}<td><b>${t}</b></td><td class="l"><span class="bg" style="width:${t/mx*140}px"></span></td></tr>`}).join('');
-rowsC+=tr(['PGVCL',...T4,T4.reduce((a,b)=>a+b),''],1);
-h+=`<div class="card" style="--a:#2563eb"><h2>Circle wise Out of SOP</h2>${tbl(['Circle',...ST,'Total',''],rowsC)}</div>`;
+// circle / division / subdivision summary (drills down with the filters)
+const lvl=div!='ALL'?2:circ!='ALL'?1:0,keyOf=r=>r[lvl==2?2:lvl==1?1:0];
+const inScope=r=>(circ=='ALL'||r[0]==circ)&&(lvl<2||r[1]==div);
+const grp=lvl==2?[...new Set(D.subs.filter(x=>inScope(x)).map(x=>x[2]))].sort():lvl==1?[...new Set(D.subs.filter(x=>x[0]==circ).map(x=>x[1]))].sort():circles;
+const cs={};grp.forEach(c=>cs[c]=[0,0,0,0]);E.forEach(x=>{if(x.e.out&&inScope(x.r)){const k=keyOf(x.r);if(cs[k])cs[k][ST.indexOf(x.r[11])]++}});
+const mx=Math.max(1,...grp.map(c=>cs[c].reduce((a,b)=>a+b)));const T4=[0,0,0,0];
+let rowsC=[...grp].sort((x,y)=>cs[y].reduce((p,q)=>p+q)-cs[x].reduce((p,q)=>p+q)||String(x).localeCompare(y)).map(c=>{const v=cs[c],t=v[0]+v[1]+v[2]+v[3];v.forEach((z,i)=>T4[i]+=z);return`<tr><td class="l">${esc(c)}</td>${v.map(z=>`<td class="${z?'':'z'}">${z}</td>`).join('')}<td><b>${t}</b></td><td class="l"><span class="bg" style="width:${t/mx*140}px"></span></td></tr>`}).join('');
+rowsC+=tr([lvl==2?esc(div):lvl==1?esc(circ):'PGVCL',...T4,T4.reduce((a,b)=>a+b),''],1);
+const ttl=['Circle wise Out of SOP','Division wise Out of SOP <span class="m">('+esc(circ)+')</span>','Sub Division wise Out of SOP <span class="m">('+esc(div)+')</span>'][lvl];
+h+=`<div class="card" style="--a:#2563eb"><h2>${ttl}</h2>${tbl([['Circle','Division','Sub Division'][lvl],...ST,'Total',''],rowsC)}</div>`;
 // forecast 0-7
 let fr='';for(let d=0;d<=7;d++){const c=[0,0,0,0];AR.forEach(r=>{if(inR(r)&&ev(r,D.base+d).out)c[ST.indexOf(r[11])]++});fr+=`<tr${d==day?' class="t"':''}><td class="l">${dt(D.base+d)} (+${d})</td>${c.map(z=>`<td>${z}</td>`).join('')}<td><b>${c.reduce((a,b)=>a+b)}</b></td></tr>`}
 h+=`<div class="card" style="--a:#ea580c"><h2>Next 7 days – Out of SOP forecast ${circ=='ALL'?'':'('+cl(circ)+')'}</h2>${tbl(['Date',...ST,'Total'],fr)}</div><div class="g2">`;
